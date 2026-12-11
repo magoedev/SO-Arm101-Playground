@@ -1,71 +1,53 @@
-# SO-101 Mützen-Sortierer mit LeRobot
+# SO-Arm101 Playground
 
-Ein SO-101-Roboterarm lernt per Imitation Learning (ACT-Policy), kleine Strickmützen von einer Palette zu greifen und **nach Farbe zu sortieren**: grüne Mützen auf die eine Palette, rote auf die andere.
+Experimente mit dem [SO-101](https://github.com/TheRobotStudio/SO-ARM100)-Roboterarm und [LeRobot](https://github.com/huggingface/lerobot): Aufgaben per Teleoperation vormachen, Policies per Imitation Learning trainieren, auf dem echten Arm ausführen. Jedes Projekt dokumentiert, was funktioniert hat und was nicht.
 
-Das Projekt war mein erster Einstieg in [LeRobot](https://github.com/huggingface/lerobot). Die Probleme, auf die ich dabei gestoßen bin, und wie ich sie gelöst habe, stehen in **[LEARNINGS.md](LEARNINGS.md)**.
+## Projekte
+
+| # | Projekt | Aufgabe | Policy | Status |
+|---|---|---|---|---|
+| 01 | [Mützen-Sortierer](projects/01-gnomehat-sorter/) | Strickmütze greifen und nach Farbe (grün/rot) auf Paletten sortieren | ACT | trainiert, Auswertung am Roboter läuft |
+
+Die Projekte sind als Serie angelegt: Jedes macht den Roboter ein Stück selbstständiger, bis hin zu **Agentic Robotics**, also einem Roboter, der ein Ziel bekommt und es selbst plant, ausführt und überprüft. Die geplanten nächsten Schritte stehen in der **[ROADMAP.md](ROADMAP.md)**.
+
+## Einrichtung und allgemeine Learnings
+
+Alles, was nicht an ein einzelnes Projekt gebunden ist, steht in [`setup/`](setup/):
+
+- [**setup/README.md**](setup/README.md): Installation und Einrichtung Schritt für Schritt: Arme, Kameras, LeRobot, LeLab, Hugging Face, Cloud-Training
+- [**setup/LEARNINGS.md**](setup/LEARNINGS.md): projektübergreifende Learnings: Stolpersteine bei Installation und Training, Grundregeln für gute Datensätze
+- [**setup/lelab-camera-patch/**](setup/lelab-camera-patch/): Patch, damit LeLab USB-Kameras auf `/dev/video10` und höher findet
 
 ## Aufbau
 
 | Komponente | Details |
 |---|---|
-| Roboter | SO-101 Follower + Leader (Teleoperation), Feetech-Servos |
-| Kameras | 2× OpenCV/USB, 640×480 @ 30 fps: eine fest von oben (`camera_1`), eine am Greifer (`camera_2`) |
-| Aufnahme-Software | [LeLab](https://github.com/huggingface/leLab) |
-| Rechner | Laptop mit Intel Core Ultra (Lunar Lake), integrierte Intel Arc 140V, **keine NVIDIA-GPU** |
-| Training | [Hugging Face Jobs](https://huggingface.co/docs/hub/jobs), Cloud-GPU, pro Sekunde abgerechnet |
-| Inferenz | lokal auf der CPU |
-| Policy | ACT (Action Chunking with Transformers), ResNet18-Backbone |
+| Roboter | SO-101 Follower + Leader (Teleoperation), Feetech STS3215-Servos |
+| Kameras | 2× USB, 640×480 @ 30 fps: eine fest von oben, eine am Greifer |
+| Rechner | Laptop mit Intel Lunar Lake (Arc 140V), Ubuntu, **keine NVIDIA-GPU** |
+| Software | LeRobot, LeLab, Python 3.12 |
+| Training | [Hugging Face Jobs](https://huggingface.co/docs/hub/jobs) (Cloud-GPU) |
 
-**Szene (finale Version):** drei kleine Holzpaletten nebeneinander. Die Mütze wird immer auf die **mittlere** Palette gelegt, der Roboter greift sie und legt sie auf die **obere** Palette (grün) oder die **untere** Palette (rot). Auf den Ziel-Paletten liegen ein paar feste „Deko“-Mützen der jeweiligen Farbe.
+## Struktur
 
-## Entwicklung in drei Iterationen
+```
+SO-Arm101-Playground/
+├── README.md                  ← diese Übersicht
+├── ROADMAP.md                 ← geplante Serie Richtung Agentic Robotics
+├── setup/                     ← Installation, Einrichtung, allgemeine Learnings
+│   ├── README.md
+│   ├── LEARNINGS.md
+│   └── lelab-camera-patch/
+└── projects/
+    └── 01-gnomehat-sorter/    ← ein Ordner pro Projekt
+        ├── README.md          ← Aufgabe, Iterationen, Datensätze, Policies
+        ├── LEARNINGS.md       ← projektspezifische Probleme und Lösungen
+        ├── scripts/           ← Trainings- und Ausführungsbefehle
+        └── presentation/      ← Kurzvortrag (PDF)
+```
 
-| # | Aufgabe | Episoden | Ergebnis |
-|---|---|---|---|
-| 1 | 4 grüne Mützen in eine Box legen | 20 | greift meist daneben |
-| 2 | 1 grüne Mütze in die Box, Position im 3×3-Raster variiert | 50 | greift 1–2 cm daneben, wiederholt Fehlgriffe endlos |
-| 3 | Grün/Rot nach Farbe sortieren, feste Greif-Palette, inkl. Recovery-Episoden | 60 + 10 | Test am Roboter steht noch aus |
+Neue Projekte bekommen einen eigenen Ordner `projects/NN-name/` mit derselben Struktur.
 
-## Datensätze und Policies auf Hugging Face
+## Datensätze und Modelle
 
-### Datensätze
-
-| Datensatz | Episoden | Frames | Inhalt |
-|---|---|---|---|
-| [magoedev/gnomehat-to-box-v1](https://huggingface.co/datasets/magoedev/gnomehat-to-box-v1) | 20 | 7.605 | Iteration 1: 4 Mützen → Box |
-| [magoedev/gnomeha_to_box_v2_20261209_212815](https://huggingface.co/datasets/magoedev/gnomeha_to_box_v2_20261209_212815) | 50 | 19.543 | Iteration 2: 1 Mütze → Box, verteilte Positionen |
-| [magoedev/gnomehat-sort-v1_20261210_165502](https://huggingface.co/datasets/magoedev/gnomehat-sort-v1_20261210_165502) | 60 | 24.559 | Iteration 3: Farbsortierung, normale Episoden |
-| [magoedev/gnomehat-sort-recovery_20261210_172217](https://huggingface.co/datasets/magoedev/gnomehat-sort-recovery_20261210_172217) | 10 | – | Iteration 3: Recovery-Episoden (Korrektur nach Fehlgriff) |
-| [magoedev/gnomehat-sort-build-v1](https://huggingface.co/datasets/magoedev/gnomehat-sort-build-v1) | 70 | 29.426 | Iteration 3: zusammengeführt (normal + Recovery), Trainingsgrundlage |
-
-Die Datensätze lassen sich im [LeRobot Dataset Visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset) ansehen.
-
-### Policies (ACT)
-
-| Policy | Trainiert auf | Steps | Hardware | Dauer | Final Loss |
-|---|---|---|---|---|---|
-| [magoedev/act_gnomehat-to-box-v1](https://huggingface.co/magoedev/act_gnomehat-to-box-v1) | gnomehat-to-box-v1 | 10.000 | a10g-small | 39 min | 0,185 |
-| [magoedev/act_2026-12-09_20-49-18](https://huggingface.co/magoedev/act_2026-12-09_20-49-18) | gnomeha_to_box_v2 | 25.000 | t4-small | – | – |
-| [magoedev/act_gnomehat-sort-v1](https://huggingface.co/magoedev/act_gnomehat-sort-v1) | gnomehat-sort-build-v1 | 40.000 | a10g-large | ~1 h 53 min | 0,110 |
-
-Das letzte Modell wurde **mit Bildaugmentierung** trainiert (Helligkeit, Kontrast, Sättigung, Farbton, Schärfe).
-
-## Befehle
-
-Die Befehle, die ich verwendet habe, liegen in [`scripts/`](scripts/):
-
-- [`scripts/train-hf-job.sh`](scripts/train-hf-job.sh): Training auf Hugging Face Jobs starten
-- [`scripts/rollout.sh`](scripts/rollout.sh): trainierte Policy auf dem Roboter ausführen, mit häufigerem Neuplanen
-
-## Voraussetzungen
-
-- **Python 3.12.** Unter Python 3.14 stürzen `lerobot-train` und `lerobot-rollout` ab, siehe [LEARNINGS.md](LEARNINGS.md#2-python-314-lerobot-train-stürzt-sofort-ab).
-- Hugging Face Login mit einem Token mit **Schreibrecht** (`hf auth login`).
-- Für HF Jobs ein Zahlungsmittel oder Guthaben auf dem HF-Account.
-
-## Links
-
-- LeRobot: https://github.com/huggingface/lerobot
-- LeLab: https://github.com/huggingface/leLab
-- Hugging Face Jobs: https://huggingface.co/docs/hub/jobs
-- „What makes a good dataset“: https://huggingface.co/blog/lerobot-datasets#what-makes-a-good-dataset
+Alle Datensätze und Policies liegen öffentlich auf Hugging Face: https://huggingface.co/magoedev

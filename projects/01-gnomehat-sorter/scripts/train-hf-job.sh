@@ -2,7 +2,7 @@
 # Train an ACT policy on Hugging Face Jobs (cloud GPU).
 #
 # Prerequisites:
-#   - LeRobot checkout using Python 3.12 (Python 3.14 crashes, see LEARNINGS.md #2)
+#   - LeRobot checkout using Python 3.12 (Python 3.14 crashes, see setup/LEARNINGS.md #2)
 #   - `hf auth login` with a write token
 #   - payment method / credits on the HF account
 #
@@ -10,7 +10,7 @@
 # Here: 29,426 frames, batch 8 → ~3,700 steps/epoch → 40,000 steps ≈ 11 epochs.
 #
 # a10g-large instead of a10g-small: with image augmentation the 4 vCPUs of
-# a10g-small were the bottleneck (1.8 vs 6 steps/s), see LEARNINGS.md #5.
+# a10g-small were the bottleneck (1.8 vs 6 steps/s), see setup/LEARNINGS.md #5.
 set -euo pipefail
 
 HF_USER="${HF_USER:-magoedev}"

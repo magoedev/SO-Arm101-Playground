@@ -1,0 +1,24 @@
+--- a/lelab/server.py
++++ b/lelab/server.py
+@@ -1229,8 +1229,20 @@
+     """Enumerate Linux cameras, naming each from sysfs (no extra deps)."""
+     import cv2
+ 
++    import glob
++    import re
++
++    # Probe every /dev/videoN, not just 0-9: on-board ISPs (e.g. Intel IPU6/7)
++    # can claim dozens of low indices, pushing USB cameras to video32+.
++    indices = sorted(
++        int(m.group(1)) for p in glob.glob("/dev/video*") if (m := re.fullmatch(r"/dev/video(\d+)", p))
++    ) or list(range(10))
+     cameras: list[dict[str, Any]] = []
+-    for i in range(10):
++    for i in indices:
++        # Raw ISP capture nodes (e.g. "Intel IPU7 ISYS Capture 3") open but
++        # never yield frames without libcamera; skip them.
++        if "ISYS" in (_v4l2_camera_name(i) or ""):
++            continue
+         cap = cv2.VideoCapture(i, cv2.CAP_V4L2)
+         opened = cap.isOpened()
+         cap.release()

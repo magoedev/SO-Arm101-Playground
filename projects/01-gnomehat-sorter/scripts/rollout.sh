@@ -2,7 +2,7 @@
 # Run a trained ACT policy on the SO-101 follower arm (inference on the CPU).
 #
 # --policy.n_action_steps=30: replan roughly every second instead of executing
-# 100 steps (>3 s) blind. Meant to fix the 1–2 cm grasp offset, see LEARNINGS.md #7.
+# 100 steps (>3 s) blind. Meant to fix the 1–2 cm grasp offset, see LEARNINGS.md #2.
 # Don't go much below 20: each replan takes ~250 ms on the CPU and the arm stutters.
 #
 # Uses LeLab's Python environment because it already has all hardware dependencies.
