@@ -30,7 +30,7 @@ RULE = HexColor("#d9dee5")
 GREEN = HexColor("#2e7d32")
 RED = HexColor("#c62828")
 
-TOTAL = 13
+TOTAL = 14
 
 
 def img(path, max_px=1600):
@@ -165,17 +165,20 @@ GLOSS = {
         ("CVAE", "Conditional Variational Autoencoder"), ("GPU / CPU", "Grafik- / Hauptprozessor")],
     9: [("HF", "Hugging Face"), ("GPU", "Graphics Processing Unit, Grafikprozessor"), ("CPU", "Central Processing Unit, Hauptprozessor"), ("Step", "ein Trainingsschritt"), ("Batch", "Beispiele pro Schritt"), ("Epoche", "einmal durch alle Daten"),
         ("Bildaugmentierung", "zufällige Bildveränderung im Training"), ("AdamW", "Optimierungsverfahren"), ("1e-5", "0,00001"),
-        ("a10g-large", "Cloud-Maschinentyp mit A10G-Grafikprozessor"), ("log", "logarithmische Achse")],
-    10: [("Inferenz", "Ausführen des fertigen Modells"), ("CPU", "Central Processing Unit, Hauptprozessor"), ("ms", "Millisekunden"),
+        ("a10g-large", "Cloud-Maschinentyp mit A10G-Grafikprozessor"), ("Loss", "Fehlermaß, siehe nächste Folie"), ("log", "logarithmische Achse")],
+    10: [("Batch", "Beispiele pro Schritt"), ("Bildaugmentierung", "zufällige Bildveränderung im Training"),
+         ("Loss", "Fehlermaß: Abweichung der Vorhersage von der Vorführung"), ("Gewichte", "die lernbaren Zahlen im Netz"),
+         ("AdamW", "Optimierungsverfahren, das die Gewichte anpasst")],
+    11: [("Inferenz", "Ausführen des fertigen Modells"), ("CPU", "Central Processing Unit, Hauptprozessor"), ("ms", "Millisekunden"),
          ("Servo", "Elektromotor, der eine Sollposition anfährt"),
          ("Chunk", "Block von Aktionen"), ("n_action_steps", "Schritte, die ausgeführt werden, bevor neu geplant wird")],
-    11: [("Demo", "Vorführung"), ("Recovery", "Korrektur nach einem Fehler"), ("Episode", "eine aufgezeichnete Vorführung"),
+    12: [("Demo", "Vorführung"), ("Recovery", "Korrektur nach einem Fehler"), ("Episode", "eine aufgezeichnete Vorführung"),
          ("Cloud", "gemietete Rechner im Internet"), ("Loss", "Fehlermaß im Training")],
-    12: [("Agentic Robotics", "Roboter bekommt ein Ziel und plant, handelt und prüft selbstständig"),
+    13: [("Agentic Robotics", "Roboter bekommt ein Ziel und plant, handelt und prüft selbstständig"),
          ("VLA", "Vision-Language-Action, Modell aus Bild + Sprache zu Bewegung"),
          ("LLM", "Large Language Model, großes Sprachmodell"),
          ("Fertigkeit", "einzelne gelernte Bewegungsaufgabe, z. B. „Mütze sortieren“")],
-    13: [("ACT", "Action Chunking with Transformers"), ("GitHub", "Online-Plattform für Software-Projekte"), ("Policy", "gelerntes Steuerungsmodell")],
+    14: [("ACT", "Action Chunking with Transformers"), ("GitHub", "Online-Plattform für Software-Projekte"), ("Policy", "gelerntes Steuerungsmodell")],
 }
 
 
@@ -678,7 +681,69 @@ cx = M + lw + 30
 draw_image(c, ASSETS / "loss.png", cx, 84, W - M - cx, yy - 84 + 4, max_px=1600)
 page()
 
-# 10 — inference
+# 10 — one training step, explained
+y = header(c, "Was in einem Trainingsschritt passiert", "Training im Detail")
+loop = [
+    ("1  Beispiele ziehen", "8 zufällige Momente: Kamerabilder, Gelenkwinkel und die nächsten 100 Bewegungen des Menschen"),
+    ("2  Bilder verändern", "Helligkeit, Kontrast und Farbe zufällig leicht variiert"),
+    ("3  Vorhersagen", "Modell schätzt aus Bild und Gelenkwinkeln die nächsten 100 Bewegungen"),
+    ("4  Vergleichen", "Abweichung zwischen Vorhersage und Mensch ergibt den Loss"),
+    ("5  Nachjustieren", "alle 51,7 Mio. Gewichte ein winziges Stück in Richtung kleinerer Fehler (AdamW)"),
+]
+gap = 22
+bw = (W - 2 * M - 4 * gap) / 5
+bh = 80
+yb = y - bh - 2
+for i, (t, d) in enumerate(loop):
+    x = M + i * (bw + gap)
+    hl = i == 3
+    box(c, x, yb, bw, bh, t, d, fill=HexColor("#e7f0fc") if hl else PANEL, stroke=ACCENT if hl else RULE, size=12.5)
+    if i < 4:
+        arrow(c, x + bw + 3, yb + bh / 2, x + bw + gap - 3, yb + bh / 2)
+# return loop: from under box 5 back to under box 1
+ry = yb - 16
+xl, xr = M + bw / 2, W - M - bw / 2
+c.setStrokeColor(ACCENT)
+c.setLineWidth(1.6)
+c.line(xr, yb - 2, xr, ry)
+c.line(xr, ry, xl, ry)
+arrow(c, xl, ry, xl, yb - 3, color=ACCENT)
+lbl = "40.000-mal wiederholen, jedes Mal mit neuen zufälligen Beispielen"
+c.setFont("Sans-Bold", 11)
+lw_ = pdfmetrics.stringWidth(lbl, "Sans-Bold", 11) + 16
+c.setFillColor(white)
+c.rect(W / 2 - lw_ / 2, ry - 7, lw_, 14, stroke=0, fill=1)
+c.setFillColor(ACCENT)
+c.drawCentredString(W / 2, ry - 4, lbl)
+# lower half: schematic + how the curve is made
+iw = 470
+ih = iw * 2.5 / 6.4
+top = ry - 18
+draw_image(c, ASSETS / "loss_explained.png", M - 6, top - ih, iw, ih, max_px=1600)
+c.setFont("Sans", 9)
+c.setFillColor(MUTED)
+c.drawString(M, top - ih - 10, "Schematische Darstellung für ein Gelenk, keine echten Messwerte")
+rx = M + iw + 20
+c.setFont("Sans-Bold", 15)
+c.setFillColor(TEXT)
+c.drawString(rx, top - 18, "So entsteht die Loss-Kurve (Folie 9)")
+bullets(
+    c,
+    [
+        "Jeder Schritt liefert eine Zahl: den Loss, also wie weit die Vorhersage danebenlag.",
+        "Alle 200 Schritte wird der Durchschnitt notiert. Das ergibt einen Punkt der Kurve, insgesamt 200 Punkte.",
+        "Start bei 6,77: Das Modell rät noch. Ende bei 0,11: Vorhersage und Vorführung liegen fast übereinander.",
+        "Gemessen wird nur auf den Trainingsdaten. Ob der Arm die Aufgabe wirklich kann, zeigt erst der Test am Roboter.",
+    ],
+    rx,
+    top - 34,
+    W - M - rx,
+    size=12,
+    gap=6,
+)
+page()
+
+# 11 — inference
 y = header(c, "Ausführen auf dem Roboter", "Inferenz (Modell ausführen)")
 bw, bh = 170, 62
 yb = y - bh - 10
@@ -733,7 +798,7 @@ for i, (t, sub, body, col) in enumerate(
     para(c, body, x + 18, yy - 46, colw - 36, size=15, color=MUTED, leading=21.5)
 page()
 
-# 11 — learnings
+# 12 — learnings
 y = header(c, "Erkenntnisse", "Fazit")
 L = [
     ("Daten schlagen Modell.", "Eindeutige, ruhige, gleichförmige Vorführungen bringen mehr als längeres Training."),
@@ -759,7 +824,7 @@ c.setFillColor(MUTED)
 c.drawString(M, 82, "Stand: Sortier-Policy trainiert (Loss von 6,77 auf 0,11). Die Auswertung am Roboter läuft noch.")
 page()
 
-# 12 — outlook / roadmap
+# 13 — outlook / roadmap
 y = header(c, "Ausblick: eine Serie Richtung Agentic Robotics", "Wie geht es weiter?")
 para(c, "Jedes Projekt macht den Roboter ein Stück selbstständiger: vom Ausführen einer Bewegung bis zum Planen ganzer Aufgaben.", M, y + 4, W - 2 * M, size=13.5, color=MUTED)
 rows = [
@@ -816,7 +881,7 @@ c.drawCentredString(0, 0, "Roboter wird selbstständiger")
 c.restoreState()
 page()
 
-# 13 — links
+# 14 — links
 y = header(c, "Danke! Fragen?", "Links")
 links = [
     ("Datensatz (70 Episoden)", "huggingface.co/datasets/magoedev/gnomehat-sort-build-v1"),

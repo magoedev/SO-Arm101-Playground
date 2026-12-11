@@ -65,7 +65,7 @@ Installation und Einrichtung wie in [setup/README.md](../../setup/README.md) bes
 
 ## Präsentation
 
-[presentation/so101-imitation-learning-vortrag.pdf](presentation/so101-imitation-learning-vortrag.pdf): Kurzvortrag (13 Folien) zu Hardware, Tools, Imitation Learning, dem Weg vom Datensatz zur Policy und einem Ausblick auf die Serie. Erzeugt mit [presentation/build/](presentation/build/).
+[presentation/so101-imitation-learning-vortrag.pdf](presentation/so101-imitation-learning-vortrag.pdf): Kurzvortrag (14 Folien) zu Hardware, Tools, Imitation Learning, dem Weg vom Datensatz zur Policy und einem Ausblick auf die Serie. Erzeugt mit [presentation/build/](presentation/build/).
 
 ## Links
 
