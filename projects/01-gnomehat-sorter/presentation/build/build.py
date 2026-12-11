@@ -153,9 +153,9 @@ GLOSS = {
         ("π(a | o)", "Policy: welche Aktion a bei Beobachtung o"), ("Teleoperation", "Fernsteuerung über den Leader-Arm"), ("LLM", "Large Language Model, großes Sprachmodell"),
         ("Supervised Fine-Tuning", "Nachtrainieren mit vorgegebenen Beispielantworten"), ("Label", "Soll-Ausgabe eines Trainingsbeispiels"),
         ("Token", "Wort oder Wortteil"), ("Reward", "Belohnungssignal beim bestärkenden Lernen"), ("Trial-and-Error", "Versuch und Irrtum")],
-    6: [("Distribution Shift", "Verteilungsverschiebung: Einsatzdaten weichen von Trainingsdaten ab"),
-        ("Recovery", "Korrektur nach einem Fehler"), ("Demo", "Vorführung"),
-        ("CVAE", "Conditional Variational Autoencoder"), ("latente Variable", "verborgene, vom Netz gelernte Größe")],
+    6: [("Recovery-Demo", "Korrektur-Vorführung nach einem Fehler"), ("Demo", "Vorführung"),
+        ("ACT", "Action Chunking with Transformers, unser Modelltyp"),
+        ("CVAE", "Conditional Variational Autoencoder: Netzteil, das zu Beginn eine Variante auswählt")],
     7: [("Episode", "eine aufgezeichnete Vorführung"), ("Leader / Follower", "führender / folgender Arm"), ("Frame", "Einzelbild bzw. ein gespeicherter Zeitpunkt"), ("Parquet", "Dateiformat für Tabellen"),
         ("AV1", "AOMedia Video 1, Videoformat"), ("Hugging Face Hub", "Online-Plattform für Datensätze und Modelle")],
     8: [("ACT", "Action Chunking with Transformers"), ("Transformer", "Netzarchitektur mit Aufmerksamkeitsmechanismus, wie in Sprachmodellen"),
@@ -493,19 +493,19 @@ page()
 y = header(c, "Was Imitation Learning schwer macht", "Grundlagen")
 items = [
     (
-        "Fehler summieren sich",
-        "Kleine Abweichungen führen in Zustände, die in keiner Demo vorkamen (Distribution Shift). Bei uns: Nach einem Fehlgriff griff der Arm endlos an dieselbe falsche Stelle.",
-        "Korrektur-Vorführungen (Recovery-Demos): zeigen, wie man einen Fehler behebt.",
+        "Kleine Fehler schaukeln sich auf",
+        "Das Modell hat nur gesehen, wie alles glatt läuft. Greift der Arm etwas daneben, ist er in einer Lage, die nie vorgeführt wurde, und weiß nicht weiter. Bei uns griff er dann immer wieder ins Leere.",
+        "Auch Fehler vorführen: absichtlich daneben greifen und zeigen, wie man korrigiert (Recovery-Demos).",
     ),
     (
-        "Demonstrationen sind mehrdeutig",
-        "Liegen 4 gleiche Mützen da und man nimmt mal die linke, mal die rechte, mittelt ein naives Modell beide, und der Greifer landet dazwischen.",
-        "Aufgabe eindeutig machen. Modelle mit verborgener Zusatzvariable helfen (ACT nutzt dafür einen CVAE).",
+        "Mehrere Lösungen sind richtig",
+        "Liegen zwei gleiche Mützen da, nimmt der Mensch mal die linke, mal die rechte. Ein einfaches Modell lernt den Durchschnitt beider Bewegungen und greift genau in die Mitte, wo gar keine Mütze liegt.",
+        "Eindeutig vorführen (z. B. immer die vorderste Mütze). ACT legt sich zudem vorab fest (CVAE).",
     ),
     (
-        "Abkürzungen im Bild",
-        "Das Netz nimmt jedes Merkmal, das mit dem Ziel korreliert: Position, Licht, Tageszeit, statt der Mützenfarbe.",
-        "Farbe nie mit Position oder Aufnahme-Sitzung koppeln, Bedingungen konstant halten.",
+        "Das Modell lernt Abkürzungen",
+        "Es nutzt jeden Hinweis, der zufällig zum Ziel passt. Lagen rote Mützen beim Vorführen immer links, lernt es „links“ statt „rot“. Auch Licht oder Tageszeit können so zum falschen Signal werden.",
+        "Farbe und Position beim Aufnehmen gut mischen, Licht und Aufbau gleich halten.",
     ),
 ]
 cw = (W - 2 * M - 2 * 22) / 3
