@@ -1,12 +1,24 @@
 --- a/lelab/server.py
 +++ b/lelab/server.py
-@@ -1229,8 +1229,20 @@
+@@ -1223,7 +1223,9 @@
+     the card name only when there is none, so read them in the same order. The
+     card name can carry a "<product>: " prefix that Chrome's label lacks.
+     """
+-    for leaf in ("device/interface", "name"):
++    # Firefox labels a camera by its v4l2 card name (or its product part),
++    # so read the card name first: matching then works in Firefox again.
++    for leaf in ("name", "device/interface"):
+         try:
+             with open(f"/sys/class/video4linux/video{index}/{leaf}", encoding="utf-8") as f:
+                 name = f.read().strip()
+@@ -1238,13 +1240,34 @@
      """Enumerate Linux cameras, naming each from sysfs (no extra deps)."""
      import cv2
  
 +    import glob
 +    import re
 +
++    # lelab-camera-patch v2 (SO-Arm101-Playground/setup/lelab-camera-patch)
 +    # Probe every /dev/videoN, not just 0-9: on-board ISPs (e.g. Intel IPU6/7)
 +    # can claim dozens of low indices, pushing USB cameras to video32+.
 +    indices = sorted(
@@ -22,3 +34,17 @@
          cap = cv2.VideoCapture(i, cv2.CAP_V4L2)
          opened = cap.isOpened()
          cap.release()
+         if not opened:
+-            continue
++            # A camera the browser is previewing is busy, so cv2 can't open it.
++            # Keep it when it is a capture node (sysfs index 0, not metadata),
++            # otherwise it vanishes from the list and the preview loses its match.
++            try:
++                with open(f"/sys/class/video4linux/video{i}/index", encoding="utf-8") as f:
++                    if f.read().strip() != "0":
++                        continue
++            except OSError:
++                continue
+         cameras.append({"index": i, "name": _v4l2_camera_name(i) or f"Camera {i}", "available": True})
+     return cameras
+ 

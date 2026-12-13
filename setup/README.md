@@ -42,7 +42,20 @@ lelab
 
 `--with-executables-from huggingface-hub` installiert gleich das `hf`-Kommando mit. Bei einer späteren Neuinstallation mit `--force` dieselbe Option angeben, sonst verschwinden `hf` und `tiny-agents`.
 
-Wenn LeLab die USB-Kameras nicht findet: [Kamera-Patch](#4-kameras) einspielen.
+**Im Alltag LeLab immer über das Startskript starten**, nicht direkt mit `lelab`:
+
+```bash
+~/Dev/SO-Arm101-Playground/setup/start-lelab.sh            # prüfen, reparieren, starten
+~/Dev/SO-Arm101-Playground/setup/start-lelab.sh --update   # LeLab aktualisieren, dann starten
+~/Dev/SO-Arm101-Playground/setup/start-lelab.sh --check    # nur prüfen, nichts ändern
+```
+
+Das Skript
+- beendet nach Rückfrage ein schon laufendes LeLab. Ein alter Prozess hält sonst die Arme belegt und läuft mit veraltetem Code weiter.
+- installiert LeLab neu, wenn es nicht unter Python 3.12 läuft. Dabei nimmt es nur das Python, das uv selbst verwaltet (`--managed-python`), und nie das Python aus Conda, das zuerst im PATH steht. Genau so war LeLab nach einem Update einmal auf Python 3.14 gelandet.
+- prüft, dass `rustypot` (Motoren) und OpenCV (Kameras) da sind und `lerobot-rollout` seine Argumente einlesen kann.
+- spielt den [Kamera-Patch](#4-kameras) ein, falls er fehlt oder veraltet ist.
+- zeigt die angeschlossenen Kameras und Arme und warnt, wenn ein anderes Programm eine Kamera belegt.
 
 ---
 
@@ -102,14 +115,18 @@ lerobot-find-cameras opencv
 
 Auf Laptops mit Intel-Bildprozessor (IPU6/7, z. B. Lunar Lake) belegt der Bildprozessor Dutzende `/dev/video`-Nummern. USB-Kameras landen dann auf `/dev/video32` und höher. LeLab sucht nur auf 0–9 und findet sie nicht.
 
-[`lelab-camera-patch/`](lelab-camera-patch/) erweitert die Suche auf alle `/dev/video*` und überspringt die Bildprozessor-Knoten:
+[`lelab-camera-patch/`](lelab-camera-patch/) ändert drei Dinge in LeLab:
+- Es sucht auf allen `/dev/video*` und überspringt die Knoten des Bildprozessors.
+- Es meldet Kameras unter dem Namen, den Firefox anzeigt. Seit LeLab-Commit `1dcaf42` nimmt LeLab den Namen, den Chrome anzeigt (bei mir `USB Camera` statt `USB 2.0 Camera: USB Camera`). Firefox findet die Kamera dann nicht mehr und zeigt „No browser match“.
+- Es behält eine Kamera in der Liste, auch wenn die Vorschau im Browser sie gerade belegt. Sonst fehlt mal die eine, mal die andere Kamera.
 
 ```bash
-./lelab-camera-patch/apply.sh            # einspielen
+./lelab-camera-patch/apply.sh            # einspielen (ersetzt eine ältere Patch-Version)
+./lelab-camera-patch/apply.sh --status   # prüfen, ob die aktuelle Version drin ist
 ./lelab-camera-patch/apply.sh --revert   # zurücknehmen
 ```
 
-Nach jeder Neuinstallation oder jedem Update von LeLab erneut ausführen, dann LeLab neu starten.
+Ein Update von LeLab überschreibt den Patch. `start-lelab.sh` spielt ihn bei jedem Start wieder ein, wenn er fehlt.
 
 Tipps:
 - Die Kamera oben **fest montieren**. Schon ein leicht verschobener Blickwinkel kann ein trainiertes Modell stören.
