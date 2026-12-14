@@ -8,6 +8,7 @@ Was beim ersten Projekt mit dem Modell schiefging und wie ich es gelöst habe. P
   1. [Erstes Modell greift daneben: mehrdeutige Aufgabe](#1-erstes-modell-greift-daneben-mehrdeutige-aufgabe)
   2. [Zweites Modell greift 1–2 cm daneben: blindes Ausführen](#2-zweites-modell-greift-12-cm-daneben-blindes-ausführen)
   3. [Roboter wiederholt Fehlgriffe endlos: Recovery-Episoden](#3-roboter-wiederholt-fehlgriffe-endlos-recovery-episoden)
+  4. [Ergebnis Iteration 3: gut in der Mitte, unsicher am Rand](#4-ergebnis-iteration-3-gut-in-der-mitte-unsicher-am-rand)
 - [Datensatz-Design für die Farbsortierung](#datensatz-design-für-die-farbsortierung)
 - [Kosten](#kosten)
 
@@ -59,7 +60,7 @@ Was beim ersten Projekt mit dem Modell schiefging und wie ich es gelöst habe. P
 
 **Ursache:** In den Trainingsdaten gab es **keinen einzigen Fehlgriff**, jeder Griff hat geklappt. Die Situation „Greifer zu, aber leer“ kannte das Modell nicht. Außerdem hat ACT kein Gedächtnis: Es sieht immer wieder fast dasselbe Bild und macht deshalb immer wieder dasselbe.
 
-**Lösungsansatz: Recovery-Episoden** (etwa 10–15 % der Daten; im Sortier-Modell enthalten, Wirkung noch nicht ausgewertet):
+**Lösungsansatz: Recovery-Episoden** (etwa 10–15 % der Daten; im Sortier-Modell enthalten, erster Test siehe [Problem 4](#4-ergebnis-iteration-3-gut-in-der-mitte-unsicher-am-rand)):
 
 1. **In der Reset-Phase** (wird nicht aufgezeichnet) den Arm per Leader in eine Fehlgriff-Position fahren: Greifer 1–2 cm neben der Mütze geschlossen. Reset-Zeit dafür auf etwa 20 s erhöhen.
 2. **Episode startet:** Greifer öffnen, 2–3 cm anheben, über der Mütze ausrichten, kurz halten, greifen, ablegen.
@@ -68,6 +69,24 @@ Was beim ersten Projekt mit dem Modell schiefging und wie ich es gelöst habe. P
 **Wichtig:** Den Fehlgriff selbst **nicht** aufnehmen, sonst lernt das Modell das Danebengreifen.
 
 Die Recovery-Episoden habe ich als eigenen Datensatz aufgenommen und danach mit den normalen Episoden zusammengeführt. So bleibt das Original erhalten, falls die Recovery-Daten schaden.
+
+---
+
+### 4. Ergebnis Iteration 3: gut in der Mitte, unsicher am Rand
+
+**Test (13.12.2026):** Das Modell `act_gnomehat-sort-v1` lief in vier autonomen Läufen über LeLab, zusammen etwa 21 Minuten, Inferenz auf der CPU. Trainiert wurde es auf 60 normalen Episoden und 10 Recovery-Episoden, in denen ich die Korrektur nach einem Fehlgriff vorgemacht habe.
+
+**Beobachtung:** Liegt die Mütze **in der Mitte** der Greif-Palette, greift und sortiert das Modell ordentlich. An den anderen Positionen klappt es noch nicht zuverlässig. Eine Erfolgsquote habe ich noch nicht gemessen.
+
+**Vermutete Ursachen** (noch nicht geprüft):
+- **Die Mitte ist am besten abgedeckt.** Laut Aufnahmeplan lagen etwa 30 % der Episoden dort, die vier Ecken teilen sich den Rest. Pro Ecke sind das nur rund 10 Episoden, verteilt auf zwei Farben.
+- **Blindes Ausführen:** LeLab führt das Modell mit `n_action_steps=100` aus. Das Modell plant also nur alle gut 3 Sekunden neu. Weicht die Mütze von der Mitte ab, fällt eine kleine Ungenauigkeit beim Anfahren stärker ins Gewicht.
+- **Stocken auf der CPU:** Ein einzelner Modell-Durchlauf brauchte bis zu 880 ms. In der Zeit steht der Arm still.
+
+**Nächste Schritte zum Verfeinern**
+1. **Erfolgsquote messen:** pro Position (Mitte und vier Ecken) und Farbe je 5 bis 10 Versuche, Ergebnis notieren. Ohne Zahlen lässt sich nicht sagen, ob ein neues Modell besser ist.
+2. **Mit kürzerem Neuplanen testen:** `--policy.n_action_steps=30` über [`scripts/rollout.sh`](scripts/rollout.sh) statt LeLab. Das kostet kein neues Training.
+3. **Gezielt nachlegen:** Episoden an den schwachen Positionen aufnehmen, als eigenen Datensatz, dann mit dem bisherigen zusammenführen und neu trainieren.
 
 ---
 

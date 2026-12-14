@@ -26,7 +26,14 @@ Das Projekt war mein erster Einstieg in [LeRobot](https://github.com/huggingface
 |---|---|---|---|
 | 1 | 4 grüne Mützen in eine Box legen | 20 | greift meist daneben |
 | 2 | 1 grüne Mütze in die Box, Position im 3×3-Raster variiert | 50 | greift 1–2 cm daneben, wiederholt Fehlgriffe endlos |
-| 3 | Grün/Rot nach Farbe sortieren, feste Greif-Palette, inkl. Recovery-Episoden | 60 + 10 | Test am Roboter steht noch aus |
+| 3 | Grün/Rot nach Farbe sortieren, feste Greif-Palette, inkl. Recovery-Episoden | 60 + 10 | sortiert, wenn die Mütze in der Mitte liegt; muss weiter verfeinert werden |
+
+### Stand nach dem ersten Test (13.12.2026)
+
+Das Sortier-Modell [act_gnomehat-sort-v1](https://huggingface.co/magoedev/act_gnomehat-sort-v1) lief in vier autonomen Testläufen über LeLab, zusammen etwa 21 Minuten. Trainiert wurde es auch mit den Recovery-Episoden, also mit vorgemachten Korrekturen nach einem Fehlgriff.
+
+- **Liegt die Mütze in der Mitte der Greif-Palette, ist das Ergebnis in Ordnung.** Das ist eine Beobachtung, keine gemessene Erfolgsquote.
+- An den anderen Positionen auf der Palette klappt es noch nicht zuverlässig. Das Modell muss weiter verfeinert werden. Die nächsten Schritte stehen in [LEARNINGS.md](LEARNINGS.md#4-ergebnis-iteration-3-gut-in-der-mitte-unsicher-am-rand).
 
 ## Datensätze und Policies auf Hugging Face
 
@@ -58,6 +65,8 @@ Die Befehle, die ich verwendet habe, liegen in [`scripts/`](scripts/):
 
 - [`scripts/train-hf-job.sh`](scripts/train-hf-job.sh): Training auf Hugging Face Jobs starten
 - [`scripts/rollout.sh`](scripts/rollout.sh): trainierte Policy auf dem Roboter ausführen, mit häufigerem Neuplanen
+
+LeLab selbst starte ich mit [`setup/start-lelab.sh`](../../setup/start-lelab.sh). Das Skript stellt Python 3.12 und den Kamera-Patch sicher.
 
 ## Voraussetzungen
 

@@ -23,11 +23,13 @@ Entwickelt wird die Serie mit Unterstützung eines KI-Coding-Assistenten (Claude
 
 ---
 
-## 01 · Mützen-Sortierer (abgeschlossen bis auf die Auswertung)
+## 01 · Mützen-Sortierer (läuft, wird verfeinert)
 
 **Fähigkeit:** Ausführen. Der Roboter führt eine per Imitation Learning gelernte Fertigkeit aus: Mütze greifen und nach Farbe ablegen. Die Entscheidung „wohin?“ trifft er allein anhand des Kamerabilds.
 
 **Grenzen:** Er merkt nicht, ob es geklappt hat. Nach einem Fehlgriff greift er immer wieder an dieselbe Stelle. Ein Mensch muss jeden Durchlauf starten und beurteilen.
+
+**Stand (13.12.2026):** Liegt die Mütze in der Mitte, sortiert das Modell ordentlich (beobachtet, nicht gemessen). An den anderen Positionen noch nicht zuverlässig. Nächste Schritte: Erfolgsquote pro Position messen, kürzer neu planen lassen, an schwachen Positionen Episoden nachlegen.
 
 **Gelernt:** Datenqualität entscheidet. Siehe [Learnings](projects/01-gnomehat-sorter/LEARNINGS.md).
 

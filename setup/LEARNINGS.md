@@ -10,6 +10,7 @@ Projektübergreifende Erkenntnisse: Stolpersteine bei Installation, Einrichtung 
   3. [Keine NVIDIA-GPU: Training in der Cloud](#3-keine-nvidia-gpu-training-in-der-cloud)
   4. [LeLab-Einschränkungen](#4-lelab-einschränkungen)
   5. [Training auf a10g-small zu langsam](#5-training-auf-a10g-small-zu-langsam)
+  6. [Nach einem LeLab-Update geht nichts mehr](#6-nach-einem-lelab-update-geht-nichts-mehr)
 - [Grundregeln für Datensätze](#grundregeln-für-datensätze)
 - [Grundregeln für das Ausführen](#grundregeln-für-das-ausführen)
 
@@ -136,6 +137,26 @@ Zur Verwechslungsgefahr: **„Use Automatic Mixed Precision“** in LeLab ist *k
 | 40k Steps | ~6 h / ~6 $ | **~1 h 53 min / ~2,80 $** |
 
 **Learning:** In den Trainings-Logs `data_s` und `updt_s` vergleichen. Ist `data_s` groß, ist die CPU der Engpass, nicht die GPU, und die größere Maschine ist dann schneller *und* billiger. Nachteil: Auf `a10g-large` stand der Job etwa 14 Minuten in der Warteschlange (`SCHEDULING`).
+
+---
+
+### 6. Nach einem LeLab-Update geht nichts mehr
+
+Am 13.12.2026 habe ich LeLab neu installiert, um es zu aktualisieren. Danach trat eine ganze Reihe von Fehlern auf:
+
+| Symptom | Ursache | Lösung |
+|---|---|---|
+| `'rustypot' is required but not installed` beim Start der Teleoperation | LeLab wurde gestartet, während die Installation noch lief. Ob `rustypot` (die Bibliothek für die Motoren) vorhanden ist, prüft LeRobot nur einmal beim Start und merkt sich das Ergebnis. | LeLab neu starten. Nichts nachinstallieren. |
+| Inferenz bricht sofort ab: `TypeError: str \| None is not callable` | `uv tool install` hat das erste Python im PATH genommen, nämlich Python 3.14 aus miniforge (Conda). Unter 3.14 stürzt der Argument-Parser von LeRobot ab, siehe [Stolperstein 2](#2-python-314-lerobot-train-und-lerobot-rollout-stürzen-sofort-ab). | Neu installieren mit `--managed-python --python 3.12`. Dann nimmt uv nur ein Python, das es selbst verwaltet. |
+| USB-Kameras fehlen in LeLab | Das Update überschreibt den [Kamera-Patch](README.md#kamera-patch-für-lelab). | Patch erneut einspielen. |
+| Eine Kamera zeigt „No browser match“, obwohl sie gefunden wird | LeLab meldet die Kameranamen seit Commit `1dcaf42` so, wie Chrome sie anzeigt (`USB Camera`). Firefox nennt dieselbe Kamera anders, deshalb findet die Vorschau sie nicht. | Kamera-Patch v2: LeLab meldet wieder den Namen, den der Kameratreiber liefert (`USB 2.0 Camera: USB Camera`). |
+| Mal fehlt die eine, mal die andere Kamera | LeLab listet nur Kameras, die es selbst öffnen kann. Die Vorschau im Browser hält aber eine Kamera offen. | Kamera-Patch v2: Belegte Kameras bleiben in der Liste. |
+| Leader und Follower vertauscht | Die Ports wählt man in der LeLab-Oberfläche. Nach dem Neustart standen sie falsch herum. | In der Oberfläche tauschen. Fest bleiben die Pfade unter `/dev/serial/by-id/`, die sich beim Umstecken nicht ändern. |
+| `Failed to enable torque ... 'gripper' (motor ID 6): Operation timed out` | Der Greifermotor hat kurz nicht geantwortet, vermutlich ein Wackelkontakt. Eine Minute später ging es wieder. | Kabel zum Greifer und Stromversorgung prüfen. |
+
+**Lösung für alles zusammen:** LeLab nur noch über [`start-lelab.sh`](start-lelab.sh) starten. Das Skript beendet ein altes LeLab, installiert bei falscher Python-Version neu, prüft die Pakete, spielt den Kamera-Patch ein und zeigt Kameras und Arme an.
+
+**Learning:** Nach einem Update nicht einzeln reparieren, sondern einen Startweg haben, der den gewünschten Zustand jedes Mal prüft und herstellt. Und vor einem Update oder einer Neuinstallation das laufende Programm beenden.
 
 ---
 
