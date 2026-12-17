@@ -1,0 +1,2 @@
+# Geprüfte Ausnahmen, eine pro Zeile:  regel | pfad (Platzhalter * erlaubt) | exakter Wert
+# Diese Datei ist öffentlich. Nur Werte eintragen, die jeder sehen darf.

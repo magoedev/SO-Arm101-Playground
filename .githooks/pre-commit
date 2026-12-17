@@ -1,0 +1,3 @@
+#!/bin/sh
+# Datenschutz-Sperre, siehe setup/privacy-guard/README.md
+exec python3 -I "$(git rev-parse --show-toplevel)/setup/privacy-guard/check.py" --staged
