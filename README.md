@@ -38,6 +38,7 @@ SO-Arm101-Playground/
 ├── README.md                  ← diese Übersicht
 ├── ROADMAP.md                 ← geplante Serie Richtung Agentic Robotics
 ├── CLAUDE.md                  ← Kontext für Claude Code
+├── LICENSE                   ← Apache License 2.0
 ├── hardware/                  ← Inventar: was wir haben und was damit geht
 ├── hardware-modifications/    ← Umbauten: Pläne, Konstruktionsskripte, Druckdateien
 ├── setup/                     ← Installation, Einrichtung, allgemeine Learnings
@@ -61,3 +62,14 @@ Neue Projekte bekommen einen eigenen Ordner `projects/NN-name/` mit derselben St
 ## Datensätze und Modelle
 
 Alle Datensätze und Policies liegen öffentlich auf Hugging Face: https://huggingface.co/magoedev
+
+## Lizenz
+
+Copyright 2026 magoedev. Code, Druckdateien, Doku und Medien in diesem Repo stehen unter der [Apache License 2.0](LICENSE), soweit nicht anders angegeben.
+
+Teile davon bauen auf fremder Arbeit auf, die ebenfalls unter Apache 2.0 steht:
+
+- [**Flexibler Greifer**](hardware-modifications/flexible-greifer/): Hülse und Polster sind aus der Geometrie der Originalbacken von [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) (TheRobotStudio) abgeleitet und verändert.
+- [**LeLab-Kamera-Patch**](setup/lelab-camera-patch/): ändert Code von [LeLab](https://github.com/huggingface/leLab) (Hugging Face).
+
+Datensätze und Modelle auf Hugging Face sind nicht abgedeckt, dort gilt die jeweils angegebene Lizenz.
