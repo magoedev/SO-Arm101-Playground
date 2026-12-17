@@ -35,6 +35,12 @@ Das Sortier-Modell [act_gnomehat-sort-v1](https://huggingface.co/magoedev/act_gn
 - **Liegt die Mütze in der Mitte der Greif-Palette, ist das Ergebnis in Ordnung.** Das ist eine Beobachtung, keine gemessene Erfolgsquote.
 - An den anderen Positionen auf der Palette klappt es noch nicht zuverlässig. Das Modell muss weiter verfeinert werden. Die nächsten Schritte stehen in [LEARNINGS.md](LEARNINGS.md#4-ergebnis-iteration-3-gut-in-der-mitte-unsicher-am-rand).
 
+## Fotos und Videos
+
+- [Sortieren im Test](media/sorter-testing.mp4) (Video, 73 s)
+- [Korrektur nach einem Fehlgriff](media/error-recovery-working.mp4) (Video, 29 s)
+- [Erste Versuche mit der Teleoperation](media/first-try-teleoperating.jpg) (Foto)
+
 ## Datensätze und Policies auf Hugging Face
 
 ### Datensätze

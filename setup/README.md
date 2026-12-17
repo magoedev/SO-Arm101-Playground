@@ -67,7 +67,25 @@ Beide Arme per USB anschließen und die Ports herausfinden:
 lerobot-find-port
 ```
 
-Das Skript fragt, ein Kabel abzuziehen, und zeigt dann den passenden Port. Bei mir: Follower `/dev/ttyACM0`, Leader `/dev/ttyACM1`. Die Reihenfolge kann sich nach dem Umstecken ändern.
+Das Skript fragt, ein Kabel abzuziehen, und zeigt dann den passenden Port. Bei mir zurzeit: Follower `/dev/ttyACM1`, Leader `/dev/ttyACM0`. **Diese Nummern können sich nach dem Umstecken ändern.** Fest bleiben die Pfade unter `/dev/serial/by-id/`.
+
+### Feste Gerätepfade hinterlegen
+
+Die festen Pfade stehen in einer lokalen Datei außerhalb des Repos, weil sie Seriennummern enthalten:
+
+```bash
+mkdir -p ~/.config/so-arm101
+cp ~/Dev/SO-Arm101-Playground/setup/devices.env.example ~/.config/so-arm101/devices.env
+ls -l /dev/serial/by-id/ /dev/v4l/by-id/     # eigene Pfade anzeigen und in devices.env eintragen
+```
+
+[`rollout.sh`](../projects/01-gnomehat-sorter/scripts/rollout.sh) liest die Datei automatisch. Für die Befehle unten im selben Terminal einmal laden:
+
+```bash
+source ~/.config/so-arm101/devices.env
+```
+
+### Zugriffsrechte
 
 Zugriffsrechte für den eigenen Benutzer dauerhaft einrichten (danach einmal ab- und wieder anmelden):
 
@@ -75,7 +93,7 @@ Zugriffsrechte für den eigenen Benutzer dauerhaft einrichten (danach einmal ab-
 sudo usermod -aG dialout $USER
 ```
 
-Nur für die aktuelle Sitzung geht auch `sudo chmod 666 /dev/ttyACM0`.
+Nur für die aktuelle Sitzung geht auch `sudo chmod 666 "$FOLLOWER_PORT" "$LEADER_PORT"`.
 
 ---
 
@@ -84,15 +102,15 @@ Nur für die aktuelle Sitzung geht auch `sudo chmod 666 /dev/ttyACM0`.
 ### Motor-IDs vergeben (einmalig beim Zusammenbau)
 
 ```bash
-lerobot-setup-motors --teleop.type=so101_leader  --teleop.port=/dev/ttyACM1
-lerobot-setup-motors --robot.type=so101_follower --robot.port=/dev/ttyACM0
+lerobot-setup-motors --teleop.type=so101_leader  --teleop.port="$LEADER_PORT"
+lerobot-setup-motors --robot.type=so101_follower --robot.port="$FOLLOWER_PORT"
 ```
 
 ### Kalibrieren
 
 ```bash
-lerobot-calibrate --robot.type=so101_follower --robot.port=/dev/ttyACM0 --robot.id=<name>
-lerobot-calibrate --teleop.type=so101_leader  --teleop.port=/dev/ttyACM1 --teleop.id=<name>
+lerobot-calibrate --robot.type=so101_follower --robot.port="$FOLLOWER_PORT" --robot.id=<name>
+lerobot-calibrate --teleop.type=so101_leader  --teleop.port="$LEADER_PORT" --teleop.id=<name>
 ```
 
 **Die `id` ist wichtig.** Die Kalibrierung wird unter diesem Namen gespeichert (`~/.cache/huggingface/lerobot/calibration/…/<name>.json`). Aufnahme und Ausführung müssen **dieselbe `id`** verwenden. Sonst passt die Kalibrierung nicht, und der Arm greift systematisch daneben.
@@ -131,7 +149,7 @@ Ein Update von LeLab überschreibt den Patch. `start-lelab.sh` spielt ihn bei je
 Tipps:
 - Die Kamera oben **fest montieren**. Schon ein leicht verschobener Blickwinkel kann ein trainiertes Modell stören.
 - **Gleiches Licht** bei Aufnahme und Ausführung, möglichst eine feste Lampe.
-- Die Kamera-Nummern können sich nach dem Umstecken ändern. Vor jedem Einsatz in LeLab prüfen.
+- Die Kamera-Nummern können sich nach dem Umstecken ändern. In LeLab vor jedem Einsatz prüfen. `rollout.sh` nutzt die festen Pfade aus `devices.env`: `CAMERA_1` ist die Kamera oben, `CAMERA_2` die am Greifer.
 
 ---
 

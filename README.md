@@ -17,6 +17,7 @@ Alles, was nicht an ein einzelnes Projekt gebunden ist, steht in [`setup/`](setu
 - [**setup/README.md**](setup/README.md): Installation und Einrichtung Schritt für Schritt: Arme, Kameras, LeRobot, LeLab, Hugging Face, Cloud-Training
 - [**setup/LEARNINGS.md**](setup/LEARNINGS.md): projektübergreifende Learnings: Stolpersteine bei Installation und Training, Grundregeln für gute Datensätze
 - [**setup/lelab-camera-patch/**](setup/lelab-camera-patch/): Patch, damit LeLab USB-Kameras auf `/dev/video10` und höher findet
+- [**setup/privacy-guard/**](setup/privacy-guard/): Datenschutz-Sperre, die Commits mit sensiblen Daten blockiert. **Nach dem Klonen einmal aktivieren:** `git config core.hooksPath .githooks`
 
 ## Aufbau
 
@@ -28,21 +29,30 @@ Alles, was nicht an ein einzelnes Projekt gebunden ist, steht in [`setup/`](setu
 | Software | LeRobot, LeLab, Python 3.12 |
 | Training | [Hugging Face Jobs](https://huggingface.co/docs/hub/jobs) (Cloud-GPU) |
 
+Alle Geräte mit Eckdaten, Möglichkeiten und Grenzen: **[hardware/](hardware/)**
+
 ## Struktur
 
 ```
 SO-Arm101-Playground/
 ├── README.md                  ← diese Übersicht
 ├── ROADMAP.md                 ← geplante Serie Richtung Agentic Robotics
+├── CLAUDE.md                  ← Kontext für Claude Code
+├── hardware/                  ← Inventar: was wir haben und was damit geht
+├── hardware-modifications/    ← Umbauten: Pläne, Konstruktionsskripte, Druckdateien
 ├── setup/                     ← Installation, Einrichtung, allgemeine Learnings
 │   ├── README.md
 │   ├── LEARNINGS.md
-│   └── lelab-camera-patch/
+│   ├── start-lelab.sh         ← LeLab prüfen und starten
+│   ├── devices.env.example    ← Vorlage für feste Gerätepfade
+│   ├── lelab-camera-patch/
+│   └── privacy-guard/
 └── projects/
     └── 01-gnomehat-sorter/    ← ein Ordner pro Projekt
         ├── README.md          ← Aufgabe, Iterationen, Datensätze, Policies
         ├── LEARNINGS.md       ← projektspezifische Probleme und Lösungen
         ├── scripts/           ← Trainings- und Ausführungsbefehle
+        ├── media/             ← Fotos und Videos
         └── presentation/      ← Kurzvortrag (PDF)
 ```
 
